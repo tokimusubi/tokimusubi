@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ときむすび | 2人だけの無人貸切フォトギャラリー</title>
+  <!-- Google Fonts: Shippori Mincho & Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF9F3',
+            ivory: '#FEF3E8',
+            peach: '#FFF2E6',
+            'peach-deep': '#FCE8D8',
+            surface: '#FFFFFF',
+            ink: '#422D21',
+            muted: '#6E5242',
+            terracotta: '#D96B43',
+            'terracotta-dark': '#C05631',
+            coral: '#E07A5F',
+            apricot: '#F4A261',
+            line: '#F2DCCB',
+          },
+          fontFamily: {
+            serif: ['"Shippori Mincho"', 'serif'],
+            sans: ['"Zen Maru Gothic"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* スクロールフェードインアニメーション */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* アコーディオンのスムーズな開閉 */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+    .accordion-item.is-open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-icon {
+      transition: transform 0.3s ease;
+    }
+    .accordion-item.is-open .accordion-icon {
+      transform: rotate(45deg);
+    }
+    /* 温かいオレンジみのある柔らかなシャドウ */
+    .warm-frame {
+      box-shadow: 0 14px 36px -14px rgba(217, 107, 67, 0.16), 0 4px 12px -4px rgba(66, 45, 33, 0.06);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .warm-frame:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 42px -14px rgba(217, 107, 67, 0.22), 0 6px 16px -4px rgba(66, 45, 33, 0.08);
+    }
+    /* マップの点線アニメーション */
+    .dash-flow {
+      stroke-dasharray: 6 6;
+      animation: dashMove 22s linear infinite;
+    }
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -120;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink font-sans antialiased selection:bg-apricot/30 selection:text-ink">
+
+  <!-- 1. ヘッダー（固定ナビゲーション） -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line/80 transition-all">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- ロゴ -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-apricot to-terracotta text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </span>
+        <span class="font-serif text-lg sm:text-xl tracking-[0.18em] font-semibold text-ink">ときむすび</span>
+      </a>
+
+      <!-- PCナビゲーション -->
+      <nav class="hidden md:flex items-center gap-7 text-sm text-muted tracking-wider">
+        <a href="#concept" class="hover:text-terracotta transition-colors">コンセプト</a>
+        <a href="#reasons" class="hover:text-terracotta transition-colors">特徴</a>
+        <a href="#flow" class="hover:text-terracotta transition-colors">ご利用の流れ</a>
+        <a href="#plans" class="hover:text-terracotta transition-colors">料金プラン</a>
+        <a href="#faq" class="hover:text-terracotta transition-colors">FAQ</a>
+      </nav>
+
+      <!-- CTAボタン & モバイルメニューボタン -->
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="openModal()"
+          class="bg-gradient-to-r from-terracotta to-coral hover:from-terracotta-dark hover:to-terracotta text-white text-xs sm:text-sm font-medium px-5 sm:px-6 py-2.5 rounded-full tracking-wider transition-all shadow-sm hover:shadow-md"
+        >
+          予約する
+        </button>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          aria-label="メニューを開く"
+          class="md:hidden p-2 rounded-xl text-ink hover:bg-peach-deep/60 transition-colors"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイルドロワーメニュー -->
+    <div id="mobile-menu" class="hidden md:hidden bg-cream border-b border-line px-6 py-5 space-y-4 text-sm tracking-wider">
+      <a href="#concept" class="block py-1 text-ink hover:text-terracotta mobile-nav-link">コンセプト</a>
+      <a href="#reasons" class="block py-1 text-ink hover:text-terracotta mobile-nav-link">特徴</a>
+      <a href="#flow" class="block py-1 text-ink hover:text-terracotta mobile-nav-link">ご利用の流れ</a>
+      <a href="#plans" class="block py-1 text-ink hover:text-terracotta mobile-nav-link">料金プラン</a>
+      <a href="#faq" class="block py-1 text-ink hover:text-terracotta mobile-nav-link">FAQ</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. ファーストビュー（ヒーローセクション） -->
+    <section class="relative pt-28 pb-20 sm:pt-36 sm:pb-28 lg:pt-40 lg:pb-32 overflow-hidden">
+      <!-- 夕暮れ・キャンドルの光を思わせる温かいアンビエントブラー -->
+      <div class="absolute top-12 right-0 w-96 h-96 bg-apricot/20 rounded-full blur-3xl -z-10"></div>
+      <div class="absolute bottom-0 left-0 w-80 h-80 bg-coral/15 rounded-full blur-3xl -z-10"></div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <!-- 左側：コピー＆CTA -->
+          <div class="lg:col-span-6 space-y-7 reveal is-visible">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-apricot/40 bg-peach text-xs font-medium tracking-[0.12em] text-terracotta">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              完全予約制・無人の貸切ギャラリー
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.45] tracking-wide font-semibold text-ink">
+              スマホに眠る思い出を、<br>
+              <span class="text-terracotta">2人だけの貸切ギャラリー</span>に。
+            </h1>
+
+            <p class="text-sm sm:text-base leading-[1.95] text-muted">
+              写真を送るだけ。完全無人のプライベート空間で、2人の軌跡を振り返るサプライズ体験『ときむすび』
+            </p>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <button
+                type="button"
+                onclick="openModal()"
+                class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-terracotta to-coral hover:from-terracotta-dark hover:to-terracotta text-white font-medium text-sm sm:text-base px-8 py-4 rounded-full tracking-wider transition-all shadow-md hover:shadow-lg"
+              >
+                <span>空き状況を見る・予約する</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
+              </button>
+              <a
+                href="#plans"
+                class="inline-flex items-center justify-center px-6 py-4 rounded-full border border-line bg-surface hover:bg-peach text-sm text-ink tracking-wider transition-colors"
+              >
+                料金プランを見る
+              </a>
+            </div>
+          </div>
+
+          <!-- 右側：温かい夕暮れの光に包まれたギャラリービジュアル -->
+          <div class="lg:col-span-6 reveal is-visible">
+            <div class="relative bg-surface border border-line rounded-3xl p-6 sm:p-8 warm-frame">
+              <!-- スポットライト風の温かいオレンジ光 -->
+              <div class="absolute inset-x-8 top-0 h-28 bg-gradient-to-b from-apricot/20 via-peach/40 to-transparent rounded-t-3xl pointer-events-none"></div>
+
+              <div class="relative z-10">
+                <div class="flex items-center justify-between text-[11px] tracking-[0.2em] text-muted uppercase mb-5">
+                  <span>Private Exhibition</span>
+                  <span class="text-terracotta font-medium">Warm Light Gallery</span>
+                </div>
+
+                <!-- 額縁入り写真＆思い出マップSVG -->
+                <svg viewBox="0 0 520 340" class="w-full h-auto" role="img" aria-label="温かい照明のギャラリーに飾られた額縁入り写真と2人の思い出マップ">
+                  <defs>
+                    <linearGradient id="sunsetBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFF6EC"/>
+                      <stop offset="100%" stop-color="#FCE8D8"/>
+                    </linearGradient>
+                    <linearGradient id="warmGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#F4A261" stop-opacity="0.35"/>
+                      <stop offset="100%" stop-color="#D96B43" stop-opacity="0.05"/>
+                    </linearGradient>
+                    <filter id="warmShadow" x="-10%" y="-10%" width="120%" height="120%">
+                      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#D96B43" flood-opacity="0.14"/>
+                    </filter>
+                  </defs>
+
+                  <!-- ギャラリーの壁面背景 -->
+                  <rect x="0" y="0" width="520" height="340" rx="16" fill="url(#sunsetBg)" />
+
+                  <!-- 天井からの温かいスポットライト -->
+                  <polygon points="100,0 160,120 40,120" fill="url(#warmGlow)" opacity="0.5"/>
+                  <polygon points="260,0 340,140 180,140" fill="url(#warmGlow)" opacity="0.65"/>
+                  <polygon points="420,0 480,120 360,120" fill="url(#warmGlow)" opacity="0.5"/>
+
+                  <!-- 背景の淡い地図ライン -->
+                  <g opacity="0.55" stroke="#EBCBB4" stroke-width="1.3" fill="none">
+                    <path d="M20 265 Q130 245 240 275 T490 250" />
+                    <path d="M40 305 Q170 285 310 310 T500 295" />
+                    <path d="M120 215 L145 330" />
+                    <path d="M350 210 L330 330" />
+                  </g>
+
+                  <!-- 額縁1（左：夕暮れの海） -->
+                  <g filter="url(#warmShadow)">
+                    <rect x="28" y="34" width="132" height="156" rx="8" fill="#FFFFFF" stroke="#F0D4BE" stroke-width="1.5"/>
+                    <rect x="40" y="46" width="108" height="114" rx="4" fill="#FFF2E6"/>
+                    <circle cx="94" cy="90" r="19" fill="#F4A261" opacity="0.7"/>
+                    <path d="M40 120 Q70 112 95 120 T148 118 L148 160 L40 160 Z" fill="#E07A5F" opacity="0.45"/>
+                    <text x="94" y="177" text-anchor="middle" font-size="8.5" fill="#6E5242" letter-spacing="1.4">2025.05.12</text>
+                  </g>
+
+                  <!-- 額縁2（中央：大きめのメイン展示） -->
+                  <g filter="url(#warmShadow)">
+                    <rect x="184" y="20" width="152" height="184" rx="8" fill="#FFFFFF" stroke="#D96B43" stroke-width="1.8"/>
+                    <rect x="198" y="34" width="124" height="136" rx="4" fill="#FCE8D8"/>
+                    <path d="M224 170 L224 108 A36 36 0 0 1 296 108 L296 170 Z" fill="#FFF9F3" opacity="0.85"/>
+                    <circle cx="251" cy="128" r="7" fill="#D96B43" opacity="0.85"/>
+                    <path d="M242 170 C242 146 260 146 260 170 Z" fill="#D96B43" opacity="0.85"/>
+                    <circle cx="271" cy="132" r="6.5" fill="#F4A261" opacity="0.9"/>
+                    <path d="M262 170 C262 150 280 150 280 170 Z" fill="#F4A261" opacity="0.9"/>
+                    <text x="260" y="189" text-anchor="middle" font-size="9" fill="#D96B43" font-weight="600" letter-spacing="1.8">ANNIVERSARY</text>
+                  </g>
+
+                  <!-- 額縁3（右：温かいカフェの記憶） -->
+                  <g filter="url(#warmShadow)">
+                    <rect x="360" y="42" width="132" height="148" rx="8" fill="#FFFFFF" stroke="#F0D4BE" stroke-width="1.5"/>
+                    <rect x="372" y="54" width="108" height="106" rx="4" fill="#FFF2E6"/>
+                    <rect x="404" y="98" width="44" height="32" rx="6" fill="#E07A5F" opacity="0.5"/>
+                    <path d="M448 105 C458 105 458 122 448 122" fill="none" stroke="#D96B43" stroke-width="2.2" opacity="0.65"/>
+                    <path d="M416 88 Q420 80 416 74 M430 88 Q434 80 430 74" fill="none" stroke="#D96B43" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+                    <text x="426" y="177" text-anchor="middle" font-size="8.5" fill="#6E5242" letter-spacing="1.4">2026.02.14</text>
+                  </g>
+
+                  <!-- 位置情報の軌跡（点線ルート） -->
+                  <path
+                    d="M94 252 C145 292, 200 228, 260 264 C320 300, 375 236, 426 260"
+                    fill="none"
+                    stroke="#D96B43"
+                    stroke-width="2.2"
+                    class="dash-flow"
+                  />
+
+                  <!-- 額縁とピンを結ぶ繊細な縦ガイド線 -->
+                  <line x1="94" y1="196" x2="94" y2="236" stroke="#E07A5F" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.7"/>
+                  <line x1="260" y1="210" x2="260" y2="248" stroke="#D96B43" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.7"/>
+                  <line x1="426" y1="196" x2="426" y2="244" stroke="#E07A5F" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.7"/>
+
+                  <!-- ピン1 -->
+                  <g transform="translate(94, 252)">
+                    <circle r="11" fill="#F4A261" opacity="0.28"/>
+                    <circle r="5" fill="#D96B43"/>
+                    <text y="24" text-anchor="middle" font-size="9.5" fill="#422D21" font-family="Zen Maru Gothic">初めての海</text>
+                  </g>
+                  <!-- ピン2 -->
+                  <g transform="translate(260, 264)">
+                    <circle r="13" fill="#D96B43" opacity="0.24"/>
+                    <circle r="6" fill="#D96B43"/>
+                    <text y="26" text-anchor="middle" font-size="9.5" fill="#D96B43" font-weight="700" font-family="Zen Maru Gothic">1年記念日の街</text>
+                  </g>
+                  <!-- ピン3 -->
+                  <g transform="translate(426, 260)">
+                    <circle r="11" fill="#F4A261" opacity="0.28"/>
+                    <circle r="5" fill="#D96B43"/>
+                    <text y="24" text-anchor="middle" font-size="9.5" fill="#422D21" font-family="Zen Maru Gothic">お気に入りのカフェ</text>
+                  </g>
+                </svg>
+
+                <div class="mt-4 pt-4 border-t border-line/70 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                  <span>写真の位置情報から「2人の軌跡マップ」を自動生成</span>
+                  <span class="text-terracotta font-medium">完全貸切・無人運営</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. コンセプトセクション -->
+    <section id="concept" class="py-20 sm:py-28 bg-ivory border-y border-line/80">
+      <div class="max-w-3xl mx-auto px-5 sm:px-6 text-center reveal">
+    <!-- 5. ご利用の流れ（4ステップ・ビジュアルタイムライン） -->
+    <section id="flow" class="py-20 sm:py-28 bg-ivory border-y border-line/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+          <p class="text-xs tracking-[0.25em] text-terracotta font-medium uppercase mb-3">Flow</p>
+          <h2 class="font-serif text-2xl sm:text-3xl tracking-wide font-semibold text-ink mb-3">
+            ご利用の流れ
+          </h2>
+          <p class="text-sm text-muted">
+            スマホから写真を送るだけ。当日は2人きりの空間を楽しむだけの簡単4ステップです。
+          </p>
+        </div>
+
+        <!-- PC：横並び矢印付きフロー / スマホ：左ライン付き縦タイムライン -->
+        <div class="relative">
+          <!-- スマホ用 縦タイムラインの接続線 -->
+          <div class="lg:hidden absolute left-6 top-8 bottom-8 w-0.5 bg-gradient-to-b from-apricot via-terracotta/50 to-apricot/40" aria-hidden="true"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-5 relative">
+            <!-- STEP 01 -->
+            <div class="relative pl-14 lg:pl-0 reveal">
+              <!-- スマホ用タイムラインノード -->
+              <div class="lg:hidden absolute left-3 top-7 w-6 h-6 rounded-full bg-gradient-to-br from-apricot to-terracotta text-white text-[11px] font-bold flex items-center justify-center shadow-sm ring-4 ring-ivory">
+                1
+              </div>
+              <!-- PC用ステップ間の矢印コネクター -->
+              <div class="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-cream border border-apricot/60 text-terracotta items-center justify-center shadow-sm" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </div>
+
+              <div class="h-full bg-surface border border-line rounded-3xl p-6 flex flex-col justify-between warm-frame">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-terracotta to-coral text-white text-xs font-bold tracking-[0.14em] shadow-sm">
+                      STEP 01
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-peach border border-apricot/40 text-[11px] font-medium text-terracotta">
+                      スマホで3分
+                    </span>
+                  </div>
+
+                  <!-- ラインアートSVGアイコン：スマホ＆写真送信 -->
+                  <div class="w-14 h-14 rounded-2xl bg-peach border border-line flex items-center justify-center text-terracotta mb-5">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                      <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+                      <path stroke-linecap="round" d="M10 18h4"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 11.5l2-2 2.5 2.5 1.5-1.5"/>
+                      <circle cx="10" cy="7.5" r="1"/>
+                    </svg>
+                  </div>
+
+                  <h3 class="font-serif text-base sm:text-lg font-semibold text-ink mb-2.5 leading-snug">
+                    WEB予約＆写真送付
+                  </h3>
+                  <p class="text-sm leading-[1.85] text-muted">
+                    希望日時とプランを選び、スマホから候補の写真を10〜20枚送るだけで予約完了です。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 02 -->
+            <div class="relative pl-14 lg:pl-0 reveal">
+              <div class="lg:hidden absolute left-3 top-7 w-6 h-6 rounded-full bg-gradient-to-br from-apricot to-terracotta text-white text-[11px] font-bold flex items-center justify-center shadow-sm ring-4 ring-ivory">
+                2
+              </div>
+              <div class="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-cream border border-apricot/60 text-terracotta items-center justify-center shadow-sm" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </div>
+
+              <div class="h-full bg-surface border border-line rounded-3xl p-6 flex flex-col justify-between warm-frame">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-terracotta to-coral text-white text-xs font-bold tracking-[0.14em] shadow-sm">
+                      STEP 02
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-peach border border-apricot/40 text-[11px] font-medium text-terracotta">
+                      完全おまかせ
+                    </span>
+                  </div>
+
+                  <!-- ラインアートSVGアイコン：額縁＆空間設営 -->
+                  <div class="w-14 h-14 rounded-2xl bg-peach border border-line flex items-center justify-center text-terracotta mb-5">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                      <rect x="3" y="5" width="18" height="15" rx="2"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 5l4-2.5L16 5"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 16l3.5-4 3 3 2.5-2.5 2 3.5"/>
+                      <circle cx="9" cy="9.5" r="1.2"/>
+                    </svg>
+                  </div>
+
+                  <h3 class="font-serif text-base sm:text-lg font-semibold text-ink mb-2.5 leading-snug">
+                    運営が選定・印刷・空間設営
+                  </h3>
+                  <p class="text-sm leading-[1.85] text-muted">
+                    物語性や空間に合わせて写真を厳選・高画質印刷し、2人の思い出マップとともに設営します。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 03 -->
+            <div class="relative pl-14 lg:pl-0 reveal">
+              <div class="lg:hidden absolute left-3 top-7 w-6 h-6 rounded-full bg-gradient-to-br from-apricot to-terracotta text-white text-[11px] font-bold flex items-center justify-center shadow-sm ring-4 ring-ivory">
+                3
+              </div>
+              <div class="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-cream border border-apricot/60 text-terracotta items-center justify-center shadow-sm" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </div>
+
+              <div class="h-full bg-surface border border-line rounded-3xl p-6 flex flex-col justify-between warm-frame">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-terracotta to-coral text-white text-xs font-bold tracking-[0.14em] shadow-sm">
+                      STEP 03
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-peach border border-apricot/40 text-[11px] font-medium text-terracotta">
+                      暗証番号で入室
+                    </span>
+                  </div>
+
+                  <!-- ラインアートSVGアイコン：鍵＆貸切鑑賞 -->
+                  <div class="w-14 h-14 rounded-2xl bg-peach border border-line flex items-center justify-center text-terracotta mb-5">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a4 4 0 11-7.75 1.35L3 12.6V16h3.4l1.1-1.1v-1.9H9.4l1.2-1.2A4 4 0 0115 7z"/>
+                      <circle cx="15.5" cy="7.5" r="1"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16 14.5c1.5-1.5 4.5-1 4.5 1.5 0 2.2-2.8 4-4.5 5-1.7-1-4.5-2.8-4.5-5 0-2.5 3-3 4.5-1.5z"/>
+                    </svg>
+                  </div>
+
+                  <h3 class="font-serif text-base sm:text-lg font-semibold text-ink mb-2.5 leading-snug">
+                    当日、2人だけで貸切鑑賞
+                  </h3>
+                  <p class="text-sm leading-[1.85] text-muted">
+                    案内された暗証番号で入室。誰にも邪魔されない空間で、ゆっくり振り返りやサプライズを楽しめます。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 04 -->
+            <div class="relative pl-14 lg:pl-0 reveal">
+              <div class="lg:hidden absolute left-3 top-7 w-6 h-6 rounded-full bg-gradient-to-br from-apricot to-terracotta text-white text-[11px] font-bold flex items-center justify-center shadow-sm ring-4 ring-ivory">
+                4
+              </div>
+
+              <div class="h-full bg-surface border border-line rounded-3xl p-6 flex flex-col justify-between warm-frame">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-terracotta to-coral text-white text-xs font-bold tracking-[0.14em] shadow-sm">
+                      STEP 04
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-peach border border-apricot/40 text-[11px] font-medium text-terracotta">
+                      体験後3日間OK
+                    </span>
+                  </div>
+
+                  <!-- ラインアートSVGアイコン：マップ＆後日郵送 -->
+                  <div class="w-14 h-14 rounded-2xl bg-peach border border-line flex items-center justify-center text-terracotta mb-5">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5V6.5z"/>
+                      <path stroke-linecap="round" d="M9 4v13.5M15 6.5V20"/>
+                    </svg>
+                  </div>
+
+                  <h3 class="font-serif text-base sm:text-lg font-semibold text-ink mb-2.5 leading-snug">
+                    街歩き＆後日郵送
+                  </h3>
+                  <p class="text-sm leading-[1.85] text-muted">
+                    周辺デートマップで近くのカフェへ。気に入った展示写真は体験後3日以内なら郵送申込も可能です。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 料金プラン・オプション -->
+    <section id="plans" class="py-20 sm:py-28">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+          <p class="text-xs tracking-[0.25em] text-terracotta font-medium uppercase mb-3">Plans &amp; Options</p>
+          <h2 class="font-serif text-2xl sm:text-3xl tracking-wide font-semibold text-ink">
+            料金プラン・オプション
+          </h2>
+        </div>
+
+        <!-- 3プランカード -->
+        <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+          <!-- ライトプラン -->
+          <div class="bg-surface border border-line rounded-3xl p-7 sm:p-8 flex flex-col justify-between warm-frame reveal">
+            <div>
+              <p class="text-xs tracking-[0.2em] text-muted uppercase mb-2">Light Plan</p>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-4">ライトプラン</h3>
+              <div class="flex items-baseline gap-1 pb-6 mb-6 border-b border-line">
+                <span class="font-serif text-3xl font-semibold text-ink">5,000</span>
+                <span class="text-sm text-muted">円（税込）</span>
+              </div>
+              <ul class="space-y-3.5 text-sm text-muted mb-8">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span><strong class="text-ink font-medium">10枚送付 → 5枚展示</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span>貸切ギャラリー鑑賞</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span>思い出マップ展示</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openModal('ライトプラン（5,000円）')"
+              class="w-full py-3.5 px-6 rounded-full border-2 border-terracotta text-terracotta hover:bg-terracotta hover:text-white text-sm font-medium tracking-wider transition-colors"
+            >
+              このプランで予約する
+            </button>
+          </div>
+
+          <!-- スタンダードプラン（人気・おすすめ） -->
+          <div class="relative bg-surface border-2 border-terracotta rounded-3xl p-7 sm:p-8 flex flex-col justify-between warm-frame reveal">
+            <span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-terracotta to-apricot text-white text-xs font-bold tracking-[0.12em] px-5 py-1.5 rounded-full shadow-sm whitespace-nowrap">
+              人気・おすすめ
+            </span>
+            <div>
+              <p class="text-xs tracking-[0.2em] text-terracotta font-medium uppercase mb-2">Standard Plan</p>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-4">スタンダードプラン</h3>
+              <div class="flex items-baseline gap-1 pb-6 mb-6 border-b border-line">
+                <span class="font-serif text-3xl font-semibold text-terracotta">10,000</span>
+                <span class="text-sm text-muted">円（税込）</span>
+              </div>
+              <ul class="space-y-3.5 text-sm text-muted mb-8">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span><strong class="text-ink font-medium">15枚送付 → 8枚展示</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span>貸切ギャラリー鑑賞</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span>思い出マップ展示</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openModal('スタンダードプラン（10,000円）')"
+              class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-terracotta to-coral hover:from-terracotta-dark hover:to-terracotta text-white text-sm font-medium tracking-wider transition-all shadow-sm hover:shadow-md"
+            >
+              このプランで予約する
+            </button>
+          </div>
+
+          <!-- プレミアムプラン -->
+          <div class="bg-surface border border-line rounded-3xl p-7 sm:p-8 flex flex-col justify-between warm-frame reveal">
+            <div>
+              <p class="text-xs tracking-[0.2em] text-muted uppercase mb-2">Premium Plan</p>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-4">プレミアムプラン</h3>
+              <div class="flex items-baseline gap-1 pb-6 mb-6 border-b border-line">
+                <span class="font-serif text-3xl font-semibold text-ink">30,000</span>
+                <span class="text-sm text-muted">円（税込）</span>
+              </div>
+              <ul class="space-y-3.5 text-sm text-muted mb-8">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span><strong class="text-ink font-medium">20枚送付 → 12枚展示</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span>貸切ギャラリー鑑賞</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span>思い出マップ展示</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span><strong class="text-ink font-medium">展示写真の郵送込み</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-terracotta font-bold mt-0.5">✓</span>
+                  <span><strong class="text-ink font-medium">ペアアクセサリー作り付き</strong></span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openModal('プレミアムプラン（30,000円）')"
+              class="w-full py-3.5 px-6 rounded-full border-2 border-terracotta text-terracotta hover:bg-terracotta hover:text-white text-sm font-medium tracking-wider transition-colors"
+            >
+              このプランで予約する
+            </button>
+          </div>
+        </div>
+
+        <!-- 追加オプション枠 -->
+        <div class="mt-10 bg-peach border border-line rounded-3xl p-6 sm:p-8 reveal">
+          <h3 class="font-serif text-lg font-semibold text-ink mb-5 flex items-center gap-2.5">
+            <span class="w-2 h-5 bg-gradient-to-b from-apricot to-terracotta rounded-full"></span>
+            追加オプション
+          </h3>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div class="bg-surface border border-line/80 rounded-2xl p-5 flex items-center justify-between gap-4">
+              <div>
+                <p class="font-medium text-ink text-sm sm:text-base">ペアアクセサリー作り</p>
+                <p class="text-xs text-muted mt-1">体験の記念に2人でお揃いのアクセサリーを制作</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-serif text-lg font-semibold text-terracotta">1,500円</span>
+                <span class="block text-[11px] text-muted">1人（税込）</span>
+              </div>
+            </div>
+
+            <div class="bg-surface border border-line/80 rounded-2xl p-5 flex items-center justify-between gap-4">
+              <div>
+                <p class="font-medium text-ink text-sm sm:text-base">展示写真の郵送</p>
+                <p class="text-xs text-muted mt-1">※体験当日〜3日後まで申込可能</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-serif text-lg font-semibold text-terracotta">2,000円</span>
+                <span class="block text-[11px] text-muted">2枚（税込）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. よくある質問（FAQ） -->
+    <section id="faq" class="py-20 sm:py-28 bg-ivory border-y border-line/80">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-14 reveal">
+          <p class="text-xs tracking-[0.25em] text-terracotta font-medium uppercase mb-3">FAQ</p>
+          <h2 class="font-serif text-2xl sm:text-3xl tracking-wide font-semibold text-ink">
+            よくある質問
+          </h2>
+        </div>
+
+        <div class="space-y-4 reveal">
+          <!-- FAQ 1 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>どのくらい前に予約すればいいですか？
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>写真の選定・印刷・設営のため、体験日の5日前までにご予約と写真送付をお願いしています。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>サプライズで相手に内緒のまま利用できますか？
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>はい、大歓迎です。完全無人の貸切空間なので、当日そのまま連れてきて驚く顔を楽しめます。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>写真選びに迷っています…
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>候補を10〜20枚送っていただければ、空間に映える組み合わせを運営側で厳選しますのでご安心ください。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>写真に位置情報（GPSデータ）が入っていない場合でも、思い出マップは作れますか？
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>はい、大丈夫です。位置情報がない写真でも、予約時のフォームで「撮った場所」を簡単にメモしていただければ、運営側で思い出マップに反映して展示します。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 5 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>ギャラリー内での写真撮影や動画撮影はできますか？
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>はい、完全無人の貸切空間ですので、写真・動画ともにご自由に撮影いただけます。サプライズの瞬間や2人の思い出をぜひ記録してください。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 6 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>展示された写真や思い出マップは当日持ち帰れますか？
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>展示品は撤去・管理の都合上、当日のお持ち帰りではなく後日郵送にてお届けしています。プレミアムプランには郵送が含まれており、ライト・スタンダードプランでも体験当日〜3日後まで「2枚 2,000円」で郵送のお申し込みが可能です。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 7 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>ペアアクセサリー作りは初めてでもできますか？所要時間はどのくらいですか？
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>はい、初めての方でも安心してお作りいただける分かりやすいガイドと専用キットをご用意しています。おしゃべりしながら20〜30分程度で楽しく仕上げられます。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 8 -->
+          <div class="accordion-item bg-surface border border-line rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+              <span class="font-medium text-sm sm:text-base text-ink">
+                <span class="font-serif text-terracotta font-bold mr-2">Q.</span>支払い方法とキャンセルについて教えてください。
+              </span>
+              <span class="accordion-icon text-terracotta text-xl leading-none shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="px-6 pb-5 text-sm leading-[1.95] text-muted border-t border-line/60 pt-4">
+                  <span class="font-serif text-ink font-semibold mr-2">A.</span>ご予約時の事前オンライン決済（クレジットカード・各種電子決済）に対応しています。写真の選定・高画質印刷および空間設営の準備があるため、ご利用日の3日前以降のキャンセルは所定のキャンセル料をいただいております。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ラストCTA -->
+    <section class="relative py-24 sm:py-32 overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-cream via-peach/60 to-cream -z-10"></div>
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center reveal">
+        <p class="text-xs tracking-[0.25em] text-terracotta font-medium uppercase mb-4">Reservation</p>
+        <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl leading-[1.5] tracking-wide font-semibold text-ink mb-5">
+          次の記念日は、<br class="sm:hidden">2人だけの展示会へ。
+        </h2>
+        <p class="text-sm sm:text-base text-muted mb-10">
+          まずは公式LINE・予約フォームから空き日程をチェック！
+        </p>
+        <button
+          type="button"
+          onclick="openModal()"
+          class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-terracotta to-coral hover:from-terracotta-dark hover:to-terracotta text-white font-medium text-sm sm:text-base px-10 py-4 rounded-full tracking-wider transition-all shadow-md hover:shadow-lg"
+        >
+          <span>予約・お問い合わせはこちら</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-ivory border-t border-line py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-gradient-to-br from-apricot to-terracotta inline-block"></span>
+        <span class="font-serif text-lg tracking-[0.2em] font-semibold text-ink">ときむすび</span>
+      </div>
+      <p class="text-xs text-muted tracking-wider">&copy; 2026 Tokimusubi. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- 9. インタラクティブ予約・問い合わせモーダル -->
+  <div
+    id="booking-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/45 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="relative w-full max-w-lg bg-cream border border-line rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <!-- 閉じるボタン -->
+      <button
+        type="button"
+        onclick="closeModal()"
+        aria-label="閉じる"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center text-muted hover:bg-peach-deep hover:text-ink transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- フォーム表示エリア -->
+      <div id="modal-form-view">
+        <p class="text-xs tracking-[0.2em] text-terracotta font-medium uppercase mb-1">Reservation</p>
+        <h3 id="modal-title" class="font-serif text-xl sm:text-2xl font-semibold text-ink mb-6">
+          仮予約・お問い合わせ
+        </h3>
+
+        <form id="booking-form" class="space-y-4">
+          <div>
+            <label for="booking-name" class="block text-xs font-medium text-ink mb-1.5">お名前</label>
+            <input
+              type="text"
+              id="booking-name"
+              required
+              placeholder="例：山田 花子"
+              class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:outline-none focus:border-terracotta"
+            >
+          </div>
+
+          <div>
+            <label for="booking-email" class="block text-xs font-medium text-ink mb-1.5">メールアドレス</label>
+            <input
+              type="email"
+              id="booking-email"
+              required
+              placeholder="例：hello@example.com"
+              class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:outline-none focus:border-terracotta"
+            >
+          </div>
+
+          <div>
+            <label for="plan-select" class="block text-xs font-medium text-ink mb-1.5">プラン選択</label>
+            <select
+              id="plan-select"
+              required
+              class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:outline-none focus:border-terracotta"
+            >
+              <option value="ライトプラン（5,000円）">ライトプラン（5,000円）</option>
+              <option value="スタンダードプラン（10,000円）" selected>スタンダードプラン（10,000円）</option>
+              <option value="プレミアムプラン（30,000円）">プレミアムプラン（30,000円）</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="booking-datetime" class="block text-xs font-medium text-ink mb-1.5">ご希望日時</label>
+            <input
+              type="datetime-local"
+              id="booking-datetime"
+              required
+              class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:outline-none focus:border-terracotta"
+            >
+          </div>
+
+          <div class="bg-peach border border-line/80 rounded-2xl p-4 space-y-2.5">
+            <p class="text-xs font-medium text-ink">追加オプション（任意）</p>
+            <label class="flex items-center gap-3 cursor-pointer text-sm text-ink">
+              <input type="checkbox" id="option-accessory" class="w-4 h-4 accent-[#D96B43] rounded">
+              <span>ペアアクセサリー作り（1人 1,500円）</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer text-sm text-ink">
+              <input type="checkbox" id="option-mail" class="w-4 h-4 accent-[#D96B43] rounded">
+              <span>展示写真の郵送（2枚 2,000円）</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="booking-message" class="block text-xs font-medium text-ink mb-1.5">メッセージ・ご要望（任意）</label>
+            <textarea
+              id="booking-message"
+              rows="3"
+              placeholder="サプライズの相談や記念日の内容などがあればご記入ください"
+              class="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:outline-none focus:border-terracotta resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full mt-2 bg-gradient-to-r from-terracotta to-coral hover:from-terracotta-dark hover:to-terracotta text-white font-medium text-sm py-3.5 rounded-full tracking-wider transition-all shadow-sm hover:shadow-md"
+          >
+            この内容で仮予約を送信する
+          </button>
+        </form>
+      </div>
+
+      <!-- 送信完了メッセージ表示エリア -->
+      <div id="modal-success-view" class="hidden py-6 text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-peach-deep text-terracotta flex items-center justify-center mx-auto">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h3 class="font-serif text-xl font-semibold text-ink">仮予約を受け付けました</h3>
+        <p class="text-xs text-muted">ご予約内容の確認メールをお送りしました（デモ画面）</p>
+        <div id="success-summary" class="text-sm leading-relaxed text-ink bg-surface border border-line rounded-2xl p-4 text-left space-y-1"></div>
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="inline-block bg-gradient-to-r from-terracotta to-coral hover:from-terracotta-dark hover:to-terracotta text-white text-sm font-medium px-8 py-3 rounded-full tracking-wider transition-all"
+        >
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- インタラクション用JavaScript -->
+  <script>
+    // モバイルメニューの開閉
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // スクロールフェードイン（IntersectionObserver）
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // FAQアコーディオン
+    document.querySelectorAll('.accordion-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.accordion-item');
+        item.classList.toggle('is-open');
+      });
+    });
+
+    // 予約モーダルの制御
+    const modal = document.getElementById('booking-modal');
+    const formView = document.getElementById('modal-form-view');
+    const successView = document.getElementById('modal-success-view');
+    const planSelect = document.getElementById('plan-select');
+    const bookingForm = document.getElementById('booking-form');
+    const successSummary = document.getElementById('success-summary');
+
+    function openModal(selectedPlan) {
+      if (selectedPlan) {
+        planSelect.value = selectedPlan;
+      }
+      formView.classList.remove('hidden');
+      successView.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // モーダル背景クリックで閉じる
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // フォーム送信（温かい確認画面を表示）
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('booking-name').value;
+      const plan = planSelect.value;
+      const datetime = document.getElementById('booking-datetime').value.replace('T', ' ');
+      const options = [];
+      if (document.getElementById('option-accessory').checked) options.push('ペアアクセサリー作り');
+      if (document.getElementById('option-mail').checked) options.push('展示写真の郵送');
+      const optionText = options.length > 0 ? options.join(' / ') : 'なし';
+
+      successSummary.innerHTML =
+        `<p><strong>お名前：</strong>${name} 様</p>` +
+        `<p><strong>ご希望プラン：</strong>${plan}</p>` +
+        `<p><strong>ご希望日時：</strong>${datetime}</p>` +
+        `<p><strong>追加オプション：</strong>${optionText}</p>`;
+
+      formView.classList.add('hidden');
+      successView.classList.remove('hidden');
+      bookingForm.reset();
+    });
+  </script>
+</body>
+</html>
